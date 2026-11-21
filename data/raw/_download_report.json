@@ -1,0 +1,62 @@
+{
+  "daily": {
+    "status": "SUCCESS",
+    "rows": 1257,
+    "start": "2021-01-04 00:00:00",
+    "end": "2025-12-30 00:00:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\XAUUSD_daily.csv",
+    "columns": [
+      "Close",
+      "High",
+      "Low",
+      "Open",
+      "Volume"
+    ]
+  },
+  "1h": {
+    "status": "SUCCESS",
+    "rows": 5755,
+    "start": "2024-12-31 00:00:00-05:00",
+    "end": "2025-12-30 23:00:00-05:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\XAUUSD_1h.csv"
+  },
+  "4h": {
+    "status": "SUCCESS",
+    "rows": 1525,
+    "start": "2024-12-31 00:00:00-05:00",
+    "end": "2025-12-30 20:00:00-05:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\XAUUSD_4h.csv",
+    "note": "Resampled from 1H data"
+  },
+  "15m": {
+    "status": "SUCCESS",
+    "rows": 4538,
+    "start": "2026-09-10 00:00:00-04:00",
+    "end": "2026-11-18 06:15:00-05:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\XAUUSD_15m.csv",
+    "note": "yfinance limited to ~60 days history"
+  },
+  "5m": {
+    "status": "SUCCESS",
+    "rows": 13583,
+    "start": "2026-09-10 00:00:00-04:00",
+    "end": "2026-11-18 06:20:00-05:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\XAUUSD_5m.csv",
+    "note": "yfinance limited to ~60 days history"
+  },
+  "1m": {
+    "status": "SUCCESS",
+    "rows": 7270,
+    "start": "2026-11-11 00:00:00-05:00",
+    "end": "2026-11-18 06:24:00-05:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\XAUUSD_1m.csv",
+    "note": "yfinance limited to ~7 days history"
+  },
+  "dxy_daily": {
+    "status": "SUCCESS",
+    "rows": 1256,
+    "start": "2021-01-04 00:00:00",
+    "end": "2025-12-30 00:00:00",
+    "file": "d:\\Liquidity-Bot\\data\\raw\\DXY_daily.csv"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "telegram_bot_token": "YOUR_BOT_TOKEN",
+  "telegram_chat_id": "YOUR_CHAT_ID",
+  "p_sweep_threshold": 0.60,
+  "risk_per_trade_pct": 0.01,
+  "risk_reward_ratio": 2.0
+}

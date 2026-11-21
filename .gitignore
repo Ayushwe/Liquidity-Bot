@@ -1,0 +1,24 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest & testing caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment files
+.env
+.venv/
+venv/
+ENV/
+
+# Log files
+logs/*.log
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
