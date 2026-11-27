@@ -137,9 +137,21 @@ def run_loop(poll_interval=30):
         print(f"[WARN] Startup notification error: {e}")
 
     last_seen_time = None
+    last_summary_date = datetime.now().strftime("%Y-%m-%d")
 
     while True:
         try:
+            # Check day end for Daily PnL Summary email
+            now_date = datetime.now().strftime("%Y-%m-%d")
+            if now_date != last_summary_date:
+                try:
+                    from bot.notifier import notify_daily_summary
+                    print(f"\n📬 [DAILY SUMMARY] Sending Day-End Report for {last_summary_date}...")
+                    notify_daily_summary(last_summary_date, engine.state["current_capital"])
+                except Exception as ex:
+                    print(f"[WARN] Failed to send daily summary: {ex}")
+                last_summary_date = now_date
+
             df = fetch_live_5m_data(period="2d")
             if not df.empty and len(df) >= 30:
                 # Latest closed bar is df.iloc[-2] while df.iloc[-1] is active bar
@@ -178,6 +190,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-once", action="store_true", help="Run a single check and exit")
     parser.add_argument("--reset", action="store_true", help="Reset simulation to initial $100 capital")
     parser.add_argument("--loop", action="store_true", help="Run in continuous live polling loop")
+    parser.add_argument("--daily-summary", action="store_true", help="Send Daily Summary Email with Excel attachment")
 
     args = parser.parse_args()
 
@@ -187,6 +200,13 @@ if __name__ == "__main__":
         show_status()
     elif args.check_once:
         check_once()
+    elif args.daily_summary:
+        from bot.notifier import notify_daily_summary
+        engine = SimulationEngine()
+        today = datetime.now().strftime("%Y-%m-%d")
+        print(f"Sending Daily Summary email for {today}...")
+        notify_daily_summary(today, engine.state["current_capital"])
+        print("Done!")
     elif args.loop:
         run_loop()
     else:
