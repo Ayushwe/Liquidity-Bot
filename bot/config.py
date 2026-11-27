@@ -1,0 +1,27 @@
+import os
+
+# Base directory for the bot
+BOT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Trading parameters
+SYMBOL = "GC=F"                  # Gold COMEX Futures (yfinance ticker for XAUUSD)
+TIMEFRAME = "5m"                 # 5-Minute timeframe
+INITIAL_CAPITAL = 100.00         # Starting capital ($100)
+RISK_PERCENT = 5.0               # 5% Capital Risk per trade ($5 on $100)
+RR_RATIO = 2.0                   # Fixed 1:2.0 Risk-to-Reward
+
+# Technical indicators
+EMA_FAST = 9
+EMA_SLOW = 20
+ATR_PERIOD = 14
+
+# Execution and buffer settings
+SL_BUFFER = 2.0                  # $2.0 buffer beyond 3-candle extreme
+SPREAD_COST = 0.30               # $0.30 per oz realistic broker spread
+MIN_SL_POINTS = 0.50             # Minimum SL distance to avoid noise
+MAX_SL_POINTS = 25.0             # Maximum SL distance to avoid giant wide bars
+
+# File paths
+STATE_FILE = os.path.join(BOT_DIR, "simulation_state.json")
+TRADES_CSV = os.path.join(BOT_DIR, "simulation_trades.csv")
+LOG_FILE = os.path.join(BOT_DIR, "simulation_bot.log")

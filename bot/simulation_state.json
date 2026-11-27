@@ -1,0 +1,11 @@
+{
+    "starting_capital": 100.0,
+    "current_capital": 100.0,
+    "risk_percent": 5.0,
+    "total_trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "net_pnl": 0.0,
+    "open_trade": null,
+    "last_processed_candle_time": "2026-11-26 04:50:00"
+}
