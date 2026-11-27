@@ -125,8 +125,16 @@ def run_loop(poll_interval=30):
     print(f"🚀 Starting Real-Time Gold (XAUUSD) Simulation Bot...")
     print(f"   Initial Capital: ${INITIAL_CAPITAL:.2f}")
     print(f"   Risk: {RISK_PERCENT}% per trade (1:2 R:R)")
+    print(f"   Notifications: aykaa2023@gmail.com")
     print(f"   Polling every {poll_interval} seconds for 5-minute candle closes...")
     print("   Press Ctrl+C to stop.\n")
+
+    # Send startup confirmation email
+    try:
+        from bot.notifier import notify_bot_started
+        notify_bot_started(INITIAL_CAPITAL, RISK_PERCENT)
+    except Exception as e:
+        print(f"[WARN] Startup notification error: {e}")
 
     last_seen_time = None
 

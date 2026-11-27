@@ -25,3 +25,11 @@ MAX_SL_POINTS = 25.0             # Maximum SL distance to avoid giant wide bars
 STATE_FILE = os.path.join(BOT_DIR, "simulation_state.json")
 TRADES_CSV = os.path.join(BOT_DIR, "simulation_trades.csv")
 LOG_FILE = os.path.join(BOT_DIR, "simulation_bot.log")
+
+# Email Notification Settings
+EMAIL_ENABLED = True
+SMTP_SERVER = "smtp.gmail.com"
+SMTP_PORT = 465
+SENDER_EMAIL = os.getenv("SENDER_EMAIL", "ayushsahuas00@gmail.com")
+SENDER_PASSWORD = os.getenv("SENDER_PASSWORD", "ssktyxxujeaechup")
+RECEIVER_EMAIL = os.getenv("RECEIVER_EMAIL", "aykaa2023@gmail.com")

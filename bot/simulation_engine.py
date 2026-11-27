@@ -1,12 +1,18 @@
 import os
 import json
 import csv
+import threading
 import pandas as pd
 from datetime import datetime
 from bot.config import (
     INITIAL_CAPITAL, RISK_PERCENT, STATE_FILE, TRADES_CSV
 )
 from bot.strategy import check_setup
+from bot.notifier import notify_trade_opened, notify_trade_closed
+
+def async_notify(func, arg):
+    """Run notification in background thread so trading loop never blocks."""
+    threading.Thread(target=func, args=(arg,), daemon=True).start()
 
 class SimulationEngine:
     def __init__(self):
@@ -142,6 +148,9 @@ class SimulationEngine:
                     self.state["open_trade"] = None
                     self.save_state()
 
+                    # Trigger Email Notification in background
+                    async_notify(notify_trade_closed, trade_record)
+
                     events.append({
                         "event": "TRADE_CLOSED",
                         "trade": trade_record
@@ -175,6 +184,9 @@ class SimulationEngine:
                     }
                     self.state["open_trade"] = new_trade
                     self.save_state()
+
+                    # Trigger Email Notification in background
+                    async_notify(notify_trade_opened, new_trade)
 
                     events.append({
                         "event": "TRADE_OPENED",
