@@ -1,12 +1,38 @@
 """
 Main Entry Point for Gold (XAUUSD) 5M Simulation Bot Deployment
-Designed for cloud deployment (e.g. console.altare.gg, VPS, Docker, or Pterodactyl).
+Designed for cloud deployment (e.g. console.altare.gg, Render, VPS, Docker, or Pterodactyl).
+Includes a lightweight built-in HTTP health check endpoint for cloud PaaS platforms.
 """
 
+import os
 import sys
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 from datetime import datetime
 from bot.run_simulation_bot import run_loop, check_once, show_status
 from bot.simulation_engine import SimulationEngine
+
+
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-type", "text/plain")
+        self.end_headers()
+        self.wfile.write(b"Gold 5M Trading Bot is active and healthy.\n")
+
+    def log_message(self, format, *args):
+        pass  # suppress noisy access logs
+
+
+def run_health_server():
+    port = int(os.environ.get("PORT", 8080))
+    try:
+        server = HTTPServer(("0.0.0.0", port), HealthHandler)
+        print(f"[Health] Cloud HTTP health-check listening on port {port}")
+        server.serve_forever()
+    except Exception as e:
+        print(f"[Health] Note: Health server stopped or port busy: {e}")
+
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
@@ -23,7 +49,10 @@ if __name__ == "__main__":
             notify_daily_summary(today, engine.state["current_capital"])
             print("Done!")
         else:
+            # Start background health server for cloud hosting
+            threading.Thread(target=run_health_server, daemon=True).start()
             run_loop()
     else:
-        # Default behavior on cloud deployment: run continuous simulation loop
+        # Default cloud behavior: start health check server + continuous trading loop
+        threading.Thread(target=run_health_server, daemon=True).start()
         run_loop()

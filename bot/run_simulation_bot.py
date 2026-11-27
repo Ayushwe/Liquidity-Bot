@@ -75,7 +75,7 @@ def print_dashboard(engine: SimulationEngine, current_price=None):
 def check_once():
     engine = SimulationEngine()
     print("[INFO] Fetching latest live 5M candles from market...")
-    df = fetch_live_5m_data(period="2d")
+    df = fetch_live_5m_data(period="5d")
     if df.empty:
         print("[WARN] No live data received. Market might be closed or API delayed.")
         return
@@ -171,7 +171,7 @@ def run_loop(poll_interval=30):
                     print(f"[WARN] Failed to send daily summary: {ex_d}")
                 last_summary_date = now_date
 
-            df = fetch_live_5m_data(period="2d")
+            df = fetch_live_5m_data(period="5d")
             if not df.empty and len(df) >= 30:
                 # Latest closed bar is df.iloc[-2] while df.iloc[-1] is active bar
                 completed_df = df.iloc[:-1]
