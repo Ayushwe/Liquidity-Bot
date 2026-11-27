@@ -137,19 +137,38 @@ def run_loop(poll_interval=30):
         print(f"[WARN] Startup notification error: {e}")
 
     last_seen_time = None
-    last_summary_date = datetime.now().strftime("%Y-%m-%d")
+    last_summary_date = datetime.utcnow().strftime("%Y-%m-%d")
+    last_summary_hour = datetime.utcnow().strftime("%Y-%m-%d %H")
 
     while True:
         try:
-            # Check day end for Daily PnL Summary email
-            now_date = datetime.now().strftime("%Y-%m-%d")
+            now_utc = datetime.utcnow()
+            now_date = now_utc.strftime("%Y-%m-%d")
+            now_hour = now_utc.strftime("%Y-%m-%d %H")
+
+            # ----------------------------------------------------
+            # 1. Check Hourly Summary Email (Every hour)
+            # ----------------------------------------------------
+            if now_hour != last_summary_hour:
+                try:
+                    from bot.notifier import notify_hourly_summary
+                    hour_display = now_utc.strftime("%H:00")
+                    print(f"\n⏱️ [HOURLY UPDATE] Sending hourly progress email for {hour_display} UTC...")
+                    notify_hourly_summary(now_date, hour_display, engine.state["current_capital"], engine.state.get("open_trade"))
+                except Exception as ex_h:
+                    print(f"[WARN] Failed to send hourly summary: {ex_h}")
+                last_summary_hour = now_hour
+
+            # ----------------------------------------------------
+            # 2. Check Day-End Closing Summary Email (Midnight UTC)
+            # ----------------------------------------------------
             if now_date != last_summary_date:
                 try:
                     from bot.notifier import notify_daily_summary
-                    print(f"\n📬 [DAILY SUMMARY] Sending Day-End Report for {last_summary_date}...")
+                    print(f"\n📬 [DAILY SUMMARY] Sending Day-End Closing Report for {last_summary_date}...")
                     notify_daily_summary(last_summary_date, engine.state["current_capital"])
-                except Exception as ex:
-                    print(f"[WARN] Failed to send daily summary: {ex}")
+                except Exception as ex_d:
+                    print(f"[WARN] Failed to send daily summary: {ex_d}")
                 last_summary_date = now_date
 
             df = fetch_live_5m_data(period="2d")
