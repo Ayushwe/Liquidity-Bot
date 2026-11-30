@@ -4,7 +4,9 @@ import os
 BOT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Trading parameters
-SYMBOL = "GC=F"                  # Gold COMEX Futures (yfinance ticker for XAUUSD)
+SYMBOL = "GC=F"                  # Gold COMEX Futures (yfinance fallback ticker)
+BINANCE_SYMBOL = "PAXGUSDT"      # Real-time Spot Gold proxy (1 troy oz, zero-delay 5m klines)
+BINANCE_KLINES_URL = "https://data-api.binance.vision/api/v3/klines"
 TIMEFRAME = "5m"                 # 5-Minute timeframe
 INITIAL_CAPITAL = 100.00         # Starting capital ($100)
 RISK_PERCENT = 5.0               # 5% Capital Risk per trade ($5 on $100)

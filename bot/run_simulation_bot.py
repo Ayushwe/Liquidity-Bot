@@ -2,6 +2,7 @@ import os
 import sys
 import time
 import argparse
+import requests
 import yfinance as yf
 import pandas as pd
 from datetime import datetime
@@ -11,11 +12,42 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from bot.config import SYMBOL, TIMEFRAME, INITIAL_CAPITAL, RISK_PERCENT, STATE_FILE, TRADES_CSV
+from bot.config import (
+    SYMBOL, BINANCE_SYMBOL, BINANCE_KLINES_URL, TIMEFRAME,
+    INITIAL_CAPITAL, RISK_PERCENT, STATE_FILE, TRADES_CSV
+)
 from bot.simulation_engine import SimulationEngine
 
 def fetch_live_5m_data(period="5d") -> pd.DataFrame:
-    """Fetches clean 5M candles from market via yfinance."""
+    """
+    Fetches real-time 5M Gold candles via Binance Vision public API (PAXGUSDT, zero-delay, no key).
+    Falls back to yfinance (GC=F) if the primary feed is unavailable.
+    """
+    try:
+        limit = 288 if period == "1d" else 500
+        resp = requests.get(
+            BINANCE_KLINES_URL,
+            params={"symbol": BINANCE_SYMBOL, "interval": TIMEFRAME, "limit": limit},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        rows = resp.json()
+        if rows:
+            df = pd.DataFrame(
+                rows,
+                columns=[
+                    "open_time", "open", "high", "low", "close", "volume",
+                    "close_time", "qav", "trades", "tbav", "tqav", "ignore",
+                ],
+            )
+            df["Datetime"] = pd.to_datetime(df["open_time"], unit="ms")
+            for col in ("open", "high", "low", "close", "volume"):
+                df[col] = df[col].astype(float)
+            df = df.set_index("Datetime")[["open", "high", "low", "close", "volume"]]
+            return df.sort_index()
+    except Exception as e:
+        print(f"[WARN] Real-time feed ({BINANCE_SYMBOL}) failed, falling back to yfinance ({SYMBOL}): {e}")
+
     try:
         df = yf.download(SYMBOL, period=period, interval=TIMEFRAME, progress=False)
         if isinstance(df.columns, pd.MultiIndex):
