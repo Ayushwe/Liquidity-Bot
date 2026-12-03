@@ -1,2 +1,2 @@
-web: python main.py
-worker: python main.py
+web: python -u main.py
+worker: python -u main.py

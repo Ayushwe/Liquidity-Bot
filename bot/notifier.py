@@ -1,5 +1,7 @@
 import os
+import base64
 import smtplib
+import requests
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
@@ -9,12 +11,54 @@ import pandas as pd
 
 from bot.config import (
     EMAIL_ENABLED, SMTP_SERVER, SMTP_PORT,
-    SENDER_EMAIL, SENDER_PASSWORD, RECEIVER_EMAIL, TRADES_CSV
+    SENDER_EMAIL, SENDER_PASSWORD, RECEIVER_EMAIL, TRADES_CSV, BREVO_API_KEY
 )
 from bot.excel_export import export_trades_to_excel
 
+def _send_via_brevo(subject: str, body_text: str, body_html: str = None, attachment_path: str = None) -> bool:
+    payload = {
+        "sender": {"name": "Gold 5M Trading Bot", "email": SENDER_EMAIL},
+        "to": [{"email": RECEIVER_EMAIL}],
+        "subject": subject,
+        "textContent": body_text,
+    }
+    if body_html:
+        payload["htmlContent"] = body_html
+    if attachment_path and os.path.exists(attachment_path):
+        with open(attachment_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("utf-8")
+        payload["attachment"] = [{
+            "content": encoded,
+            "name": os.path.basename(attachment_path),
+        }]
+
+    resp = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "accept": "application/json",
+            "api-key": BREVO_API_KEY,
+            "content-type": "application/json",
+        },
+        json=payload,
+        timeout=15,
+    )
+    if 200 <= resp.status_code < 300:
+        return True
+    print(f"[WARN] Brevo API error ({resp.status_code}): {resp.text}")
+    return False
+
 def send_email(subject: str, body_text: str, body_html: str = None, attachment_path: str = None) -> bool:
-    if not EMAIL_ENABLED or not SENDER_EMAIL or not SENDER_PASSWORD or not RECEIVER_EMAIL:
+    if not EMAIL_ENABLED or not SENDER_EMAIL or not RECEIVER_EMAIL:
+        return False
+
+    if BREVO_API_KEY:
+        try:
+            if _send_via_brevo(subject, body_text, body_html, attachment_path):
+                return True
+        except Exception as e:
+            print(f"[WARN] Failed to send email via Brevo: {e}")
+
+    if not SENDER_PASSWORD:
         return False
 
     try:

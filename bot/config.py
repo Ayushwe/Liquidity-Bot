@@ -35,3 +35,4 @@ SMTP_PORT = 465
 SENDER_EMAIL = os.getenv("SENDER_EMAIL", "ayushsahuas00@gmail.com")
 SENDER_PASSWORD = os.getenv("SENDER_PASSWORD", "ssktyxxujeaechup")
 RECEIVER_EMAIL = os.getenv("RECEIVER_EMAIL", "aykaa2023@gmail.com")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
